@@ -1,8 +1,8 @@
 # Ansible Island Adventure
 
-This edition has 40 scored cards. Thirty-seven use Ansible or Ansible Automation Platform. Three short game activities give your crew a chance to meet and solve an island word puzzle. The original SQL and route-math puzzles are [optional bonuses](workshop/bonuses.md).
+Open the workshop board link from your facilitator, register with the participant code and choose a password. Each participant uses the **VS Code** and **AAP** tabs in their own Showroom.
 
-Open the VS Code terminal in your assigned Showroom and clone the public repository.
+In your Showroom’s VS Code terminal, copy and run these three lines.
 
 ```bash
 cd ~
@@ -10,8 +10,6 @@ git clone https://github.com/agilleyrh/ansible-island-adventure.git
 cd ansible-island-adventure
 ```
 
-Follow the field guide and submit answers on the live workshop board. [Field guide](workshop/field-guide.md) · [Workshop board](https://island-island-adventure.apps.cluster-lwl8f.dyn.redhatworkshops.io/)
-
-The [cards](workshop/challenges.md) use VS Code, three RHEL hosts, rootless Podman, automation controller and Event-Driven Ansible. Your edits stay in your own clone. Controller and EDA sync `main` from the same public repository.
+Start with the four warm-ups on the board. The [field guide](workshop/field-guide.md) explains where to work and how to set up your project when you reach the first Controller card. The [40 challenge cards](workshop/challenges.md) take you from checking connectivity to running a Controller workflow and dispatching a job from an EDA event. You can try the four [optional SQL and navigation puzzles](workshop/bonuses.md) at any time.
 
 Adapted from AnsibleCTF Island Adventure by Joon Paik and Red Hat contributors.

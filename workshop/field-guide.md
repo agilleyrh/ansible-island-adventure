@@ -1,8 +1,11 @@
 # Ansible Island Adventure field guide
 
-Register on the **workshop board** using its registration code and choose your own password. Start with the warm-ups. Use the **VS Code** and **AAP** tabs in your assigned Showroom. Module 2.1 supplies your seat’s AAP login.
+Open the **workshop board** link from your facilitator. Select **Register**, enter the participant code and choose a username and password. Submit your answers on this board. For the exercises, open **your own Showroom**. Its **VS Code** tab is your workstation. Its **AAP** tab opens your Ansible Automation Platform. Use the AAP login from your Showroom lesson **Logging into Automation Controller** (module 2.1).
 
-## Clone the participant repository
+## Get your workshop files
+
+1. In your Showroom select **VS Code**, then **Terminal → New Terminal**.
+2. Copy and run the three lines below. They download the public workshop files into your home directory and take you into the folder where you’ll run the exercises.
 
 ```bash
 cd ~
@@ -10,32 +13,44 @@ git clone https://github.com/agilleyrh/ansible-island-adventure.git
 cd ansible-island-adventure
 ```
 
-A new clone opens on `main`. If you already have a clean workshop checkout on `main`, run `git pull --ff-only` there.
+3. Run `ls fieldkit` to see your playbooks and practice data. Go back to the board and start the warm-ups. When you open a new terminal later, run `cd ~/ansible-island-adventure` to return to this folder.
 
-Start each card at `~/ansible-island-adventure`. Your local edits apply to CLI exercises. The supplied `fieldkit/run-managed` helper changes into `~/lab_inventory` and runs Ansible with the seat’s inventory and SSH settings. Local playbooks run directly in VS Code. In the **Equip the container crew** warm-up, install the included Podman collection once. Use one Showroom seat per participant or working pair.
+## Find your managed hosts
 
-## Controller project
+Run `ansible-inventory -i ~/lab_inventory/hosts --graph` in VS Code. The `web` group contains the hosts that serve the island station. The `db` group contains the records host where the fleet manifest and dispatch receipt are written. To work with a remote file, target its group with Ansible. A terminal command such as `ls /var/tmp` by itself shows files on your VS Code workstation.
 
-1. Under **Automation Execution → Projects**, create **Island Adventure** in **Workshop**. Choose **Git**, URL `https://github.com/agilleyrh/ansible-island-adventure.git`, branch `main`. Leave **Source Control Credential** empty. Save and wait for a successful sync.
-2. Create the job templates each card names. Select **Workshop Inventory**. Jobs that connect to managed nodes also use the existing **Workshop Credential** (Machine). Add the training Vault credential where the card calls for it.
+## Your first Controller project
+
+1. **When you reach “Hello, world!”**, open your Showroom’s **AAP** tab. Under **Automation Execution → Projects**, choose **Create project**. Name it **Island Adventure**, select your workshop organization and choose **Git** as the source control type. Enter `https://github.com/agilleyrh/ansible-island-adventure.git` as the URL and `main` as the branch. Leave **Source Control Credential** empty. Save and wait for the sync to show **Successful**. This gives Controller its own copy of the playbooks.
+2. **Create job templates as you reach the challenges.** Each Controller card tells you when to create a template, what to name it and which playbook to select. When a later card says **reuse** or **relaunch**, open the template you already created. Your first one will be **Island Hello**.
+
+For a new job template, go to **Automation Execution → Templates → Create template → Create job template**. Choose the **Island Adventure** project and the inventory that lists your seat’s `web` and `db` groups (usually **Workshop Inventory**). For a **managed** job, also select the Machine credential for those hosts (usually **Workshop Credential**). You can confirm their names under **Infrastructure → Inventories** and **Infrastructure → Credentials**. Use the organization that owns that inventory. Enable **Privilege Escalation** on cards that ask for it.
+
+**Prompt on launch** lets you change a field for one run. Save the template, click **Launch template**, enter the inputs from the card and launch. Open **Automation Execution → Jobs**, select your run and read its **Output**. VS Code edits stay in your clone. Controller reads the playbooks from Git, and the cards give you the tags, variables and surveys to control those jobs.
+
+## Find your Controller base URL
+
+Sign in inside your Showroom’s **AAP** tab. Expand **Automation Execution**, right-click the **Jobs** navigation link and choose **Copy Link Address**. The base URL starts with `https://` and ends at the hostname, before the next slash. If AAP is open in a separate browser tab, you can also copy its address. The “Query the controller from a playbook” prompt accepts the entire AAP link and prints the base URL it used.
 
 ## Event-Driven Ansible
 
-1. In **Automation Decisions → Projects**, create **Island Adventure EDA** in **Workshop**. Use the same public Git URL and `main` branch as the controller project, leave the Git credential empty and keep TLS verification enabled. Wait for a successful import.
-2. Under **Automation Decisions → Rulebook Activations**, create **Island Adventure Tides** with your EDA project, `tide-watch.yml`, **Workshop**, **Default Decision Environment** and restart policy **Never**. Leave the optional AAP credential empty for the tide exercise. Set the following **Variables**. Save with the activation enabled, then inspect the instance output or Rule Audit after it completes.
+1. When you reach **Catch the crossing window**, open **Automation Decisions → Projects**. Create **Island Adventure EDA** in your workshop organization. Use the same public Git URL and `main` branch as the Controller project. Leave the Git credential empty, keep TLS verification enabled and wait for a successful import.
+2. Under **Automation Decisions → Rulebook Activations**, create **Island Adventure Tides** with your EDA project, `tide-watch.yml`, your workshop organization, the default decision environment and restart policy **Never**. Leave the optional AAP credential empty. Enter the following **Variables** and save with the activation enabled.
 
 ```yaml
 lower_tide: 3
 upper_tide: 6
 ```
 
+The source finishes after nine events. Find your activation’s matching events in **Rule Audit**.
+
 ## Send an authenticated storm report
 
-1. In **Automation Execution → Templates**, create a job template named exactly **Island Adventure Dispatch** using **Island Adventure**, **Workshop Inventory**, **Workshop Credential** and `fieldkit/playbooks/storm-dispatch.yml`. Enable **Prompt on launch** for **Variables** so the matching event reaches the job. Enable **Privilege Escalation**. Save it.
-2. In **Automation Decisions → Infrastructure → Credentials**, create a **Red Hat Ansible Automation Platform** credential in **Workshop**. Name it **Island Adventure Launch**. For **Host**, use the HTTPS address from your AAP tab followed by `/api/controller`. Enter your Showroom AAP username and password and enable TLS verification. This credential allows the activation to launch the template in your seat.
-3. In VS Code, generate a token with `openssl rand -hex 24`. In EDA Credentials, create **Island Adventure Token** of type **Token Event Stream** in **Workshop**. Set **HTTP header key** to `X-Island-Token` and enter the generated token. Save it.
-4. Under **Automation Decisions → Event Streams**, create **Island Adventure Reports** with your token credential. Leave test mode off. Copy the generated URL. If its hostname is `aap.example.org`, replace only that hostname with the public hostname from your AAP tab. Retain the full path and trailing slash.
-5. Create **Island Adventure Storm** with your EDA project, `storm-relay.yml`, **Workshop**, **Default Decision Environment**, restart **Never**, and the **Island Adventure Launch** AAP credential. Map the named source `station_reports` to **Island Adventure Reports**. In **Variables**, set `dispatch_template: Island Adventure Dispatch`. Save, enable and wait for **Running**.
-6. At the root of your clone run `ansible-playbook fieldkit/playbooks/send-reports.yml`. Paste the corrected stream URL and your token when prompted. This sends the quiet, offshore and harbor reports once each. Open **Rule Audit** and **Automation Execution → Jobs**. Inspect the matching event and the linked dispatch job. Read the receipt on node03 as directed on the card. Disable the storm activation when you finish.
+1. In **Automation Execution → Templates**, create a managed job template named **Island Adventure Dispatch** for `fieldkit/playbooks/storm-dispatch.yml`. Enable **Privilege Escalation** and **Prompt on launch** for **Variables**. Save it and note the exact name of the organization that owns its project.
+2. In **Automation Decisions → Infrastructure → Credentials**, create **Island Adventure Launch**, type **Red Hat Ansible Automation Platform**. For **Host**, enter your own Controller base URL from above followed by `/api/controller`. Enter your Showroom AAP username and password and enable TLS verification.
+3. In VS Code run `openssl rand -hex 24`. In EDA Credentials create **Island Adventure Token** of type **Token Event Stream**. Set **HTTP header key** to `X-Island-Token` and use your generated token as the value.
+4. Under **Automation Decisions → Event Streams**, create **Island Adventure Reports** using that token credential. Leave test mode off. Copy the generated URL. Use your public AAP base URL followed by the generated stream path, including the trailing slash. This also works when the page displays an internal or example hostname.
+5. Create **Island Adventure Storm** with your EDA project, `storm-relay.yml`, your organization, the default decision environment, restart **Never** and the **Island Adventure Launch** credential. Map the source `station_reports` to **Island Adventure Reports**. In **Variables**, set `dispatch_template` to `Island Adventure Dispatch` and `dispatch_organization` to the exact organization name from step 1. Save, enable and wait for **Running**.
+6. From your VS Code clone run `ansible-playbook fieldkit/playbooks/send-reports.yml`. Enter the public stream URL and your token at the prompts. The play sends the quiet, offshore and harbor reports. Inspect **Rule Audit** and **Automation Execution → Jobs**, then follow the card to read the receipt on your database host. Disable your storm activation when finished.
 
 The [optional bonus puzzles](https://github.com/agilleyrh/ansible-island-adventure/blob/main/workshop/bonuses.md) are available throughout the expedition.

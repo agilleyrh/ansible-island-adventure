@@ -1,15 +1,15 @@
 ---
 - name: Recover a rejected practice release
-  hosts: node02
+  hosts: web[-1]
   become: true
   gather_facts: false
   vars:
-    practice_file: /var/www/html/island-review/rollback-drill.txt
-    practice_url: http://127.0.0.1/island-review/rollback-drill.txt
+    practice_file: /var/www/html/island-adventure/rollback-drill.txt
+    practice_url: http://127.0.0.1/island-adventure/rollback-drill.txt
   tasks:
     - name: Read the known-good release
       ansible.builtin.slurp:
-        src: /var/www/html/island-review/release.txt
+        src: /var/www/html/island-adventure/release.txt
       register: good
     - name: Try the candidate on the isolated practice page
       block:
@@ -30,7 +30,7 @@
         - name: Restore the previously verified content
           ansible.builtin.copy:
             dest: "{{ practice_file }}"
-            content: "{{ good.content }}"
+            content: "{{ good.content | b64decode }}"
             mode: "0644"
     - name: Read the recovered page
       ansible.builtin.uri:
@@ -42,4 +42,4 @@
         that: result.content == good.content | b64decode
     - name: Report the recovered marker
       ansible.builtin.debug:
-        msg: "restored/{{ result.content | trim }}"
+        msg: "restored/{{ (result.content | trim).split('=') | last }}"

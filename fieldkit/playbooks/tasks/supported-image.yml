@@ -1,7 +1,17 @@
 ---
-- name: Inspect images on the VS Code host
+- name: Inspect images cached by this VS Code user
   containers.podman.podman_image_info:
   register: local_images
-- name: Select the seat's supported execution environment
+- name: Find supported execution environment tags
   ansible.builtin.set_fact:
-    supported_image: "{{ local_images.images | selectattr('RepoTags', 'defined') | map(attribute='RepoTags') | reject('none') | flatten | select('search', '/ee-supported[^:]*:') | list | first }}"
+    supported_tags: >-
+      {{ local_images.images | selectattr('RepoTags', 'defined') | map(attribute='RepoTags')
+         | reject('none') | flatten | select('search', '(^|/)ee-supported-rhel[0-9]+:')
+         | unique | sort }}
+- name: Check the seat has a supported execution image
+  ansible.builtin.assert:
+    that: supported_tags | length > 0
+    fail_msg: Run podman images in your Showroom VS Code terminal as the workshop user and check the supported execution environment is available.
+- name: Select a supported image
+  ansible.builtin.set_fact:
+    supported_image: "{{ supported_tags | first }}"

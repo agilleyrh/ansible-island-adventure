@@ -5,7 +5,7 @@
   connection: local
   gather_facts: false
   vars:
-    replicas: [island-review-b1, island-review-b2, island-review-b3]
+    replicas: [island-beacon-b1, island-beacon-b2, island-beacon-b3]
     beacon_state: present
   tasks:
     - name: Discover the supported image

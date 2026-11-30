@@ -7,6 +7,8 @@
   tasks:
     - name: Discover the supported image
       ansible.builtin.import_tasks: tasks/supported-image.yml
-    - name: Show the full tag
+    - name: Show the full image reference and its short image name
       ansible.builtin.debug:
-        msg: "{{ supported_image }}"
+        msg:
+          - "Full image reference = {{ supported_image }}"
+          - "Image name to submit = {{ supported_image.split('/')[-1].split(':')[0] }}"

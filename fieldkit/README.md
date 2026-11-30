@@ -1,21 +1,21 @@
 # Island Adventure field kit
 
-Run commands from the root of your workshop clone. The [field guide](../workshop/field-guide.md) covers setup, controller and EDA. The [challenge cards](../workshop/challenges.md) give each objective and the command to test it.
+Open the [field guide](../workshop/field-guide.md) for setup. The [challenge cards](../workshop/challenges.md) identify the playbook, inputs and result for each exercise.
 
-## Managed nodes
+## Managed hosts
 
-`fieldkit/run-managed` runs the named playbook from `~/lab_inventory` with the seat’s inventory and SSH settings. For example, `fieldkit/run-managed station.yml --limit node01` publishes the field station. Local container exercises use rootless Podman on the VS Code host.
+Start in the root of your clone. Show the groups and hosts provided by your own lab with `ansible-inventory -i ~/lab_inventory/hosts --graph`. For a managed playbook, put the inventory directly after `ansible-playbook`. For example, `ansible-playbook -i ~/lab_inventory/hosts fieldkit/playbooks/muster.yml` creates the manifest on the database host. Local Podman exercises run as the VS Code user. Controller uses the managed inventory and Machine credential from your seat.
 
 ## Radio receiver
 
-For Morse and bottle reports, open a second terminal and leave this command running while you work.
+For the Morse and bottle reports, open a second VS Code terminal and leave this command running.
 
 ```bash
 cd ~/ansible-island-adventure
 python3 fieldkit/receiver.py
 ```
 
-The receiver prints its loopback address. The signal playbook reads that address from the clone. A correct POST returns the acknowledged message. HTTP 422 means the translation or coordinate order needs another look. Stop the receiver with Ctrl+C when both cards are complete.
+The receiver prints its loopback address and saves it in your clone. The signal playbook fetches the chart from the first web host and sends your result to the local receiver. HTTP 422 means the translation or coordinate order needs another look. Stop the receiver with Ctrl+C when both reports are acknowledged.
 
 ## Offline collection
 

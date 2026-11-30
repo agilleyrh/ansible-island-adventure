@@ -1,14 +1,17 @@
 ---
-- name: Count the field station's connected peers
-  hosts: localhost
-  become: false
+- name: Count the peers in the state selected by the survey
+  hosts: web[0]
   gather_facts: false
   tasks:
-    - name: Read the survey from the web station
+    - name: Validate the survey selection
+      ansible.builtin.assert:
+        that: peer_state | default('') in ['connected', 'disconnected']
+        fail_msg: Set the survey answer variable peer_state.
+    - name: Read the live chart from the web station
       ansible.builtin.uri:
-        url: http://node01/island-review/chart.json
+        url: http://127.0.0.1/island-adventure/chart.json
         return_content: true
       register: survey
-    - name: Report the connected peers
+    - name: Report matching peers
       ansible.builtin.debug:
-        msg: "{{ survey.json.peers | length }}"
+        msg: "{{ peer_state }} peers = {{ survey.json.peers | selectattr('state', 'equalto', peer_state) | list | length }}"

@@ -1,34 +1,53 @@
 ---
-- name: Publish an asset selected from the expedition catalog
-  hosts: node01
+- name: Publish a selected catalog entry on the first web station
+  hosts: web[0]
   become: true
   gather_facts: false
   vars:
     catalog: "{{ (lookup('ansible.builtin.file', playbook_dir + '/../data/shore.json') | from_json)['items'] }}"
   tasks:
-    - name: Select the requested runtime
+    - name: Require exactly one publishing tag
+      ansible.builtin.assert:
+        that: ansible_run_tags | intersect(['runtime', 'map']) | length == 1
+        fail_msg: Launch with either runtime or map in Job Tags.
+      tags: always
+
+    - name: Find matching Template records
       ansible.builtin.set_fact:
-        asset: "{{ catalog | selectattr('kind', 'equalto', 'Template') | map(attribute='metadata.name') | first }}"
+        matches: "{{ catalog | selectattr('kind', 'equalto', 'Template') | selectattr('metadata.name', 'equalto', asset_name | default('')) | list }}"
+      tags: runtime
+    - name: Check the catalog entry and the requested annotation
+      ansible.builtin.assert:
+        that:
+          - matches | length == 1
+          - annotation_key | default('') in matches[0].annotations
+        fail_msg: Look under items in shore.json. Set asset_name to the Template's metadata.name and annotation_key to the key inside its annotations object.
+      tags: runtime
+    - name: Read the selected annotation
+      ansible.builtin.set_fact:
+        asset: "{{ matches[0].annotations[annotation_key] }}"
         filename: runtime
       tags: runtime
-    - name: Extract the treasure map
+
+    - name: Decode the map from the selected ConfigMap
       ansible.builtin.set_fact:
-        asset: "{{ (catalog | selectattr('metadata.name', 'equalto', 'treasure-map') | first).data.map }}"
+        asset: "{{ (catalog | selectattr('kind', 'equalto', 'ConfigMap') | selectattr('metadata.name', 'equalto', asset_name | default('')) | first).data.map | b64decode }}"
         filename: map
       tags: map
-    - name: Publish the selected value
+
+    - name: Publish the selected text
       ansible.builtin.copy:
-        dest: "/var/www/html/island-review/{{ filename }}.txt"
+        dest: "/var/www/html/island-adventure/{{ filename }}.txt"
         content: "{{ asset }}\n"
         mode: "0644"
       tags: always
-    - name: Retrieve the published asset
+    - name: Retrieve the published asset over HTTP
       ansible.builtin.uri:
-        url: "http://127.0.0.1/island-review/{{ filename }}.txt"
+        url: "http://127.0.0.1/island-adventure/{{ filename }}.txt"
         return_content: true
       register: response
       tags: always
     - name: Read the published label
       ansible.builtin.debug:
-        msg: "{{ response.content | trim }}"
+        msg: "{{ filename }}.txt = {{ response.content | trim }}"
       tags: always

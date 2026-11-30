@@ -5,7 +5,7 @@
   connection: local
   gather_facts: false
   vars:
-    locker: island-review-locker
+    locker: island-adventure-locker
     reader_mount: "{{ locker }}:/spare:Z"
   tasks:
     - name: Discover the supported image
@@ -17,7 +17,7 @@
       block:
         - name: Start the writer
           containers.podman.podman_container:
-            name: island-review-writer
+            name: island-adventure-writer
             image: "{{ supported_image }}"
             entrypoint: sleep
             command: "300"
@@ -26,18 +26,18 @@
             state: started
         - name: Store the manifest key
           containers.podman.podman_container_exec:
-            name: island-review-writer
+            name: island-adventure-writer
             argv: [sh, -c, 'printf "%s\n" "$CARGO" > /locker/key.txt']
             env:
               CARGO: "{{ lookup('ansible.builtin.file', playbook_dir + '/../data/locker.txt') }}"
         - name: Remove the writer
           containers.podman.podman_container:
-            name: island-review-writer
+            name: island-adventure-writer
             state: absent
             force_delete: true
         - name: Start the reader with the recovered mount
           containers.podman.podman_container:
-            name: island-review-reader
+            name: island-adventure-reader
             image: "{{ supported_image }}"
             entrypoint: sleep
             command: "300"
@@ -46,7 +46,7 @@
             state: started
         - name: Read the cargo from the second container
           containers.podman.podman_container_exec:
-            name: island-review-reader
+            name: island-adventure-reader
             argv: [cat, /locker/key.txt]
           register: cargo
           changed_when: false
@@ -59,7 +59,7 @@
             name: "{{ item }}"
             state: absent
             force_delete: true
-          loop: [island-review-reader, island-review-writer]
+          loop: [island-adventure-reader, island-adventure-writer]
         - name: Remove the exercise volume
           containers.podman.podman_volume:
             name: "{{ locker }}"

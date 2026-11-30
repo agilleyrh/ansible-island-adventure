@@ -1,0 +1,14 @@
+---
+- name: Check that the workshop inventory includes both crew groups
+  hosts: localhost
+  connection: local
+  become: false
+  gather_facts: false
+  tags: always
+  tasks:
+    - name: Require web hosts and a database records host
+      ansible.builtin.assert:
+        that:
+          - groups.get('web', []) | length > 0
+          - groups.get('db', []) | length > 0
+        fail_msg: Select your seat's managed inventory in Controller. In VS Code pass -i ~/lab_inventory/hosts. Leave the host limit empty.

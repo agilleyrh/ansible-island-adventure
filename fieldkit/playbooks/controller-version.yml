@@ -1,19 +1,33 @@
 ---
-- name: Discover the automation controller version
+- name: Query the automation controller in this Showroom
   hosts: localhost
-  become: false
   connection: local
+  become: false
   gather_facts: false
   vars_prompt:
     - name: gateway
-      prompt: Paste the HTTPS base URL from your Showroom AAP tab
+      prompt: Paste the HTTPS address you copied from inside your AAP tab
       private: false
+  vars:
+    address: "{{ gateway | trim }}"
+    api_base: "https://{{ address | urlsplit('netloc') }}"
   tasks:
+    - name: Check the address includes an HTTPS hostname
+      ansible.builtin.assert:
+        that:
+          - address | urlsplit('scheme') == 'https'
+          - address | urlsplit('hostname')
+          - not (address | urlsplit('username'))
+        fail_msg: In your Showroom AAP tab, copy the link to Jobs after signing in. Paste the full HTTPS link.
     - name: Read the controller ping endpoint
       ansible.builtin.uri:
-        url: "{{ gateway | regex_replace('/+$', '') }}/api/controller/v2/ping/"
+        url: "{{ api_base }}/api/controller/v2/ping/"
         return_content: true
       register: controller_ping
-    - name: Print the version returned by the gateway
+    - name: Confirm the response came from automation controller
+      ansible.builtin.assert:
+        that: controller_ping.json.version is defined
+        fail_msg: Copy a link inside the AAP interface. The Showroom guide and VS Code have different addresses.
+    - name: Show the base URL, controller version and HTTP status
       ansible.builtin.debug:
-        msg: "{{ controller_ping.json.version }}"
+        msg: "{{ api_base }} returned controller version {{ controller_ping.json.version }} (HTTP {{ controller_ping.status }})"

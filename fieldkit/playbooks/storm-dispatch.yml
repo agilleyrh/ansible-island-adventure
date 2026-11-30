@@ -1,6 +1,6 @@
 ---
 - name: File a dispatch receipt from the matching EDA event
-  hosts: node03
+  hosts: db
   become: true
   gather_facts: false
   tasks:
@@ -13,17 +13,17 @@
           - ansible_eda.event.payload.sequence | int > 0
     - name: Create the dispatch directory
       ansible.builtin.file:
-        path: /var/tmp/island-review
+        path: /var/tmp/island-adventure
         state: directory
         mode: "0755"
     - name: Write the dispatch
       ansible.builtin.copy:
-        dest: /var/tmp/island-review/dispatch.txt
+        dest: /var/tmp/island-adventure/dispatch.txt
         content: "{{ ansible_eda.event.payload.station }}-{{ ansible_eda.event.payload.sequence }}\n"
         mode: "0644"
-    - name: Read the receipt back from node03
+    - name: Read the receipt back from the records host
       ansible.builtin.slurp:
-        src: /var/tmp/island-review/dispatch.txt
+        src: /var/tmp/island-adventure/dispatch.txt
       register: receipt
     - name: Report the dispatch
       ansible.builtin.debug:

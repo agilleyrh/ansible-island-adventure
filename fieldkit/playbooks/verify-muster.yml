@@ -1,18 +1,37 @@
 ---
-- name: Check the manifest on the records host
+- name: Check the inventory
+  ansible.builtin.import_playbook: tasks/muster-inventory.yml
+
+- name: Verify the installed manifest on each records host
   hosts: db
   gather_facts: false
+  vars:
+    manifest_path: /var/tmp/island-adventure/muster.txt
+    crew: "{{ (groups['web'] + groups['db']) | unique | sort }}"
   tasks:
+    - name: Look up the installed file and its SHA-256 checksum
+      ansible.builtin.stat:
+        path: "{{ manifest_path }}"
+        checksum_algorithm: sha256
+      register: installed
+    - name: Require the manifest from the full muster job
+      ansible.builtin.assert:
+        that: installed.stat.isreg | default(false)
+        fail_msg: "Run Muster the crew with empty Job Tags and Limit. Its full run creates {{ manifest_path }} on {{ inventory_hostname }}."
     - name: Read the installed file
       ansible.builtin.slurp:
-        src: /var/tmp/island-review/muster.txt
+        src: "{{ manifest_path }}"
       register: manifest
     - name: Decode the report
       ansible.builtin.set_fact:
-        report_text: "{{ manifest.content }}"
-    - name: Check all inventory names are present in order
+        report_text: "{{ manifest.content | b64decode }}"
+    - name: Verify crew order and the checksum against the remote file
       ansible.builtin.assert:
-        that: "report_text.splitlines() | map('split', '|') | map('first') | list == (groups['web'] + groups['db']) | unique | sort"
-    - name: Show crew names and fingerprint
+        that:
+          - report_text.splitlines() | map('split', '|') | map('first') | list == crew
+          - (report_text | hash('sha256')) == installed.stat.checksum
+    - name: Show the fingerprint and verification result
       ansible.builtin.debug:
-        msg: "{{ report_text.splitlines() | map('split', '|') | map('first') | join(',') }}/{{ (report_text | hash('sha256'))[:12] }}"
+        msg:
+          - "{{ inventory_hostname }} {{ manifest_path }} SHA-256 {{ installed.stat.checksum }}"
+          - "Verification result = sha256/verified"

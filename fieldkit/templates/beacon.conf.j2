@@ -1,2 +1,2 @@
 station={{ station }}
-channels={{ channels | join(',') }}
+channels={{ channels | map('int') | unique | sort | join(',') }}

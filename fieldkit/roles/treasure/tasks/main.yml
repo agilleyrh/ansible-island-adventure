@@ -1,9 +1,4 @@
 ---
-- name: Check the seat label
-  ansible.builtin.assert:
-    that:
-      - island_seat is match('^[a-z0-9][a-z0-9-]{0,24}$')
-    fail_msg: Use 1 to 25 lowercase letters, digits or hyphens for the page label.
 - name: Read the sealed page
   ansible.builtin.include_vars:
     file: "{{ role_path }}/files/page.yml"
@@ -17,12 +12,12 @@
     state: started
 - name: Write this seat's page
   ansible.builtin.copy:
-    dest: "/var/www/html/island-{{ island_seat }}.txt"
+    dest: "/var/www/html/island-adventure-treasure.txt"
     content: "{{ treasure_page }}\n"
     mode: "0644"
 - name: Read the page over HTTP from the managed node
   ansible.builtin.uri:
-    url: "http://127.0.0.1/island-{{ island_seat }}.txt"
+    url: "http://127.0.0.1/island-adventure-treasure.txt"
     return_content: true
   register: island_page
 - name: Display the treasure

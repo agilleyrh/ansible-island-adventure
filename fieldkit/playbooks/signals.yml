@@ -11,8 +11,9 @@
   tasks:
     - name: Fetch the live station survey
       ansible.builtin.uri:
-        url: http://node01/island-review/chart.json
+        url: http://127.0.0.1/island-adventure/chart.json
         return_content: true
+      delegate_to: "{{ groups['web'] | first }}"
       register: report
       tags: always
 

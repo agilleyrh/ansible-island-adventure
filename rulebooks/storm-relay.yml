@@ -12,4 +12,4 @@
       action:
         run_job_template:
           name: "{{ dispatch_template }}"
-          organization: Workshop
+          organization: "{{ dispatch_organization }}"

@@ -1,13 +1,26 @@
 ---
-- name: Verify the greetings served by the web hosts
+- name: Verify the selected greeting served by each targeted web host
   hosts: web
   gather_facts: false
+  vars_files:
+    - ../data/station.json
   tasks:
-    - name: Read the selected station message
+    - name: Check the chosen page
+      ansible.builtin.assert:
+        that: message_name | default('') in ['bonjour', 'aloha']
+        fail_msg: Set the launch variable message_name to bonjour or aloha.
+    - name: Read the station message over HTTP
       ansible.builtin.uri:
-        url: "http://127.0.0.1/island-review/{{ message_name }}.txt"
+        url: "http://127.0.0.1/island-adventure/{{ message_name }}.txt"
         return_content: true
       register: page
-    - name: Show the live response
+    - name: Check the greeting against this host and the station data
+      ansible.builtin.assert:
+        that: page.content | trim == expected_message
+      vars:
+        expected_message: "{{ (inventory_hostname ~ '=' ~ island_greeting) if message_name == 'aloha' else (encoded_french | b64decode) }}"
+    - name: Report the HTTP response and greeting
       ansible.builtin.debug:
-        msg: "{{ page.content | trim }}"
+        msg:
+          - "Page = {{ page.content | trim }}"
+          - "Greeting = {{ (page.content | trim).split('=') | last }}"

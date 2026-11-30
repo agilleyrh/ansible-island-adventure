@@ -1,6 +1,6 @@
 ---
 - name: Publish this seat's treasure page
-  hosts: node01
+  hosts: web[0]
   become: true
   gather_facts: true
   roles:
