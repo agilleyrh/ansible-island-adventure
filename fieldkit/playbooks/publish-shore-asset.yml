@@ -1,0 +1,95 @@
+---
+- name: Check the publishing job settings
+  hosts: localhost
+  connection: local
+  become: false
+  gather_facts: false
+  tags: always
+  tasks:
+    - name: Require the web inventory and a publishing run
+      ansible.builtin.assert:
+        that:
+          - groups.get('web', []) | length > 0
+          - not ansible_check_mode
+          - ansible_run_tags | intersect(['runtime', 'map']) | length == 1
+        fail_msg: Select the inventory with your web hosts, use Job Type Run, leave Limit empty and select one Job Tag (runtime or map).
+
+- name: Publish the selected shore asset on the web stations
+  hosts: web
+  become: true
+  gather_facts: false
+  any_errors_fatal: true
+  vars:
+    catalog: "{{ (lookup('ansible.builtin.file', playbook_dir + '/../data/shore.json') | from_json)['items'] }}"
+    records: "{{ catalog | selectattr('metadata.name', 'equalto', asset_name | default('')) | list }}"
+  tasks:
+    - name: Find the catalog entry given in the job variables
+      ansible.builtin.assert:
+        that: records | length == 1
+        fail_msg: Set asset_name under the job's Extra variables to the metadata.name of one record in fieldkit/data/shore.json.
+      tags: always
+
+    - name: Check the requested annotation on the Template
+      ansible.builtin.assert:
+        that:
+          - records[0].kind == 'Template'
+          - annotation_key | default('') in records[0].annotations
+        fail_msg: For the runtime card, set asset_name to native-java and annotation_key to runtime.
+      tags: runtime
+    - name: Read the selected annotation
+      ansible.builtin.set_fact:
+        asset: "{{ records[0].annotations[annotation_key] }}"
+        filename: runtime.txt
+      tags: runtime
+
+    - name: Check the selected ConfigMap has an encoded map
+      ansible.builtin.assert:
+        that:
+          - records[0].kind == 'ConfigMap'
+          - records[0].data.map is defined
+        fail_msg: For the map card, choose the ConfigMap with a map entry under data.
+      tags: map
+    - name: Decode the map from the selected ConfigMap
+      ansible.builtin.set_fact:
+        asset: "{{ records[0].data.map | b64decode }}"
+        filename: map.txt
+      tags: map
+
+    - name: Locate the document root created by Island Station
+      ansible.builtin.stat:
+        path: /var/www/html/island-adventure
+      register: station_root
+      tags: always
+    - name: Require a deployed coastal station
+      ansible.builtin.assert:
+        that: station_root.stat.isdir | default(false)
+        fail_msg: Launch Island Station on the full web group and wait for it to succeed before publishing a shore asset.
+      tags: always
+    - name: Publish the selected text
+      ansible.builtin.copy:
+        dest: "/var/www/html/island-adventure/{{ filename }}"
+        content: "{{ asset }}\n"
+        mode: "0644"
+      tags: always
+    - name: Retrieve the published asset over HTTP
+      ansible.builtin.uri:
+        url: "http://127.0.0.1/island-adventure/{{ filename }}"
+        return_content: true
+      register: response
+      tags: always
+    - name: Verify that HTTP returned the selected catalog value
+      ansible.builtin.assert:
+        that: response.content | trim == asset | string
+      tags: always
+    - name: Read the published label
+      ansible.builtin.debug:
+        msg: "{{ filename }} = {{ response.content | trim }}"
+      tags: always
+    - name: Save the verified result in the Controller job artifacts
+      ansible.builtin.set_stats:
+        data:
+          island_asset_file: "{{ filename }}"
+          island_asset_value: "{{ response.content | trim }}"
+        aggregate: false
+      run_once: true
+      tags: always
