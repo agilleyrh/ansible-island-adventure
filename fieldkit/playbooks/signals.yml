@@ -1,8 +1,7 @@
 ---
 - name: Receive and acknowledge the recorded rescue signals
-  hosts: localhost
+  hosts: web[0]
   become: false
-  connection: local
   gather_facts: false
   vars:
     receiver: "{{ lookup('ansible.builtin.file', playbook_dir + '/../../.receiver-url') }}"
@@ -13,7 +12,6 @@
       ansible.builtin.uri:
         url: http://127.0.0.1/island-adventure/chart.json
         return_content: true
-      delegate_to: "{{ groups['web'] | first }}"
       register: report
       tags: always
 
@@ -35,6 +33,7 @@
         body:
           message: "{{ message }}"
         return_content: true
+      delegate_to: localhost
       register: acknowledgement
       tags: always
 
