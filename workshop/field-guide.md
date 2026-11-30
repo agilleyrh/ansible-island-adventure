@@ -21,12 +21,22 @@ Run `ansible-inventory -i ~/lab_inventory/hosts --graph` in VS Code. The `web` g
 
 ## Your first Controller project
 
-1. **When you reach “Hello, world!”**, open your Showroom’s **AAP** tab. Under **Automation Execution → Projects**, choose **Create project**. Name it **Island Adventure**, select your workshop organization and choose **Git** as the source control type. Enter `https://github.com/agilleyrh/ansible-island-adventure.git` as the URL and `main` as the branch. Leave **Source Control Credential** empty. Save and wait for the sync to show **Successful**. This gives Controller its own copy of the playbooks.
+1. **When you reach “Hello, world!”**, open your Showroom’s **AAP** tab. Under **Automation Execution → Projects**, choose **Create project**. Name it **Island Adventure**, select your workshop organization and choose **Git** as the source control type. Enter `https://github.com/agilleyrh/ansible-island-adventure.git` as the URL and `main` as the branch. Leave **Source Control Credential** empty. Under **Options** enable **Update revision on job launch** and use a cache timeout of `0`. Save and wait for a successful sync. This gives Controller its own copy of the playbooks.
 2. **Create job templates as you reach the challenges.** Each Controller card tells you when to create a template, what to name it and which playbook to select. When a later card says **reuse** or **relaunch**, open the template you already created. Your first one will be **Island Hello**.
 
 For a new job template, go to **Automation Execution → Templates → Create template → Create job template**. Choose the **Island Adventure** project and the inventory that lists your seat’s `web` and `db` groups (usually **Workshop Inventory**). For a **managed** job, also select the Machine credential for those hosts (usually **Workshop Credential**). You can confirm their names under **Infrastructure → Inventories** and **Infrastructure → Credentials**. Use the organization that owns that inventory. Enable **Privilege Escalation** on cards that ask for it.
 
 **Prompt on launch** lets you change a field for one run. Save the template, click **Launch template**, enter the inputs from the card and launch. Open **Automation Execution → Jobs**, select your run and read its **Output**. VS Code edits stay in your clone. Controller reads the playbooks from Git, and the cards give you the tags, variables and surveys to control those jobs.
+
+## Check which playbook revision ran
+
+Use this check if a playbook is missing from the template picker, a job prints a different message than the card describes, or you are returning to a project you created earlier.
+
+1. In your Showroom’s VS Code terminal, run `git ls-remote https://github.com/agilleyrh/ansible-island-adventure.git refs/heads/main`. The first column is the commit currently published for participants.
+2. Open the playbook run under **Automation Execution → Jobs → Details**. Read **Playbook**, **Project** and **Revision**. Click that **Project** and check its **Source control URL**, **Source control branch** and **Source control revision**. Compare both revisions with the commit from step 1. A successful sync checks the source configured on that project.
+3. If the project differs, edit it to use the public URL above and branch `main`. Save, click **Sync project** and wait for **Success**. Confirm **Source control revision** now matches. In **Templates**, select that project and the exact playbook named on the card. If a **Source control branch** override is shown on the template or launch form, leave it empty to inherit the project branch. Save and launch a **new** job. Its **Details → Revision** records what actually ran.
+
+For the shore asset cards, the playbook picker must offer `fieldkit/playbooks/publish-shore-asset.yml`. In a successful run, **Details → Artifacts** shows the published filename and value. For a task result, open **Output**, use **Scroll last** and read the host’s `msg` under the task named on the card.
 
 ## Find your Controller base URL
 
