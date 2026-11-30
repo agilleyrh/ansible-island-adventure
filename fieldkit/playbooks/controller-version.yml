@@ -16,7 +16,7 @@
       ansible.builtin.assert:
         that:
           - address | urlsplit('scheme') == 'https'
-          - address | urlsplit('hostname')
+          - (address | urlsplit('hostname') | default('', true) | length) > 0
           - not (address | urlsplit('username'))
         fail_msg: In your Showroom AAP tab, copy the link to Jobs after signing in. Paste the full HTTPS link.
     - name: Read the controller ping endpoint

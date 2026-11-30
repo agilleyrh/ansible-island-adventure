@@ -193,7 +193,7 @@ Edit `fieldkit/playbooks/relief.yml`. For each order, total the released crates 
 
 Create a managed Controller job template **Island Beacon Config** for `fieldkit/playbooks/beacon-config.yml`. Enable **Show Changes** (diff mode), **Privilege Escalation**, and **Prompt on launch** for **Job Type** and **Variables**. In VS Code inspect the supplied beacon template to see how it sorts and deduplicates the channel list.
 
-1. Launch with **Job Type → Check** and **Variables** set to `channels: [7, 3, 7, 5]`. In **Output**, open **Render the radio configuration** and inspect its diff for the sorted channels.
+1. Launch with **Job Type → Check** and **Variables** set to `channels: [7, 3, 7, 5]`. In **Output**, open **Render the radio configuration** and inspect its diff for the sorted channels. If you already installed that configuration, preview an extra channel such as `11` in **Check** to see a diff. Use the original list for both **Run** jobs below.
 2. Launch with **Job Type → Run** and the same variables to install the file.
 3. Launch **Run** with the same variables once more. Confirm the target host’s recap shows `changed=0`. Submit the 12-character SHA-256 prefix from **Show the installed fingerprint**.
 
