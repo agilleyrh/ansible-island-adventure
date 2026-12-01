@@ -28,6 +28,10 @@
       ansible.builtin.assert:
         that: controller_ping.json.version is defined
         fail_msg: Copy a link inside the AAP interface. The Showroom guide and VS Code have different addresses.
+    - name: Copy this Host for the EDA launch credential
+      ansible.builtin.debug:
+        msg: "{{ api_base }}/api/controller/"
+
     - name: Show the base URL, controller version and HTTP status
       ansible.builtin.debug:
         msg: "{{ api_base }} returned controller version {{ controller_ping.json.version }} (HTTP {{ controller_ping.status }})"

@@ -40,7 +40,7 @@ In the VS Code terminal, run `ansible-inventory -i ~/lab_inventory/hosts --graph
 ansible-playbook fieldkit/playbooks/controller-version.yml
 ```
 
-The last task prints the base URL, live controller version and HTTP status. Submit the three-digit HTTP status.
+Under **Show the base URL, controller version and HTTP status**, read the `msg` and submit its three-digit HTTP status. The task **Copy this Host for the EDA launch credential** gives you the URL you will use in **Dispatch the harbor launch**.
 
 ## 25 | 10 | At the beach | 3 | Hello, world!
 
@@ -271,7 +271,9 @@ Start the activation. The source sends nine samples and then finishes. In **Rule
 
 ## 43 | 50 | Event-Driven Ansible | 42,28 | Dispatch the harbor launch
 
-Follow **Field guide → Send an authenticated storm report** to create your dispatch job, EDA launch credential, token-protected event stream and mapped activation. Send the three recorded reports with the supplied Ansible playbook. In **Rule Audit** identify the matching event. In **Automation Execution → Jobs**, open its dispatch job and inspect the event variables and **Output → Report the dispatch**.
+Follow **Field guide → Send an authenticated storm report** to create your dispatch job, EDA launch credential, token-protected event stream and mapped activation. For the launch credential’s **Host**, use the full HTTPS URL printed by **Copy this Host for the EDA launch credential**. It ends in `/api/controller/`.
+
+Wait for the storm activation to show **Running**, then send the three recorded reports with the supplied Ansible playbook. In **Rule Audit** identify the matching event. In **Automation Execution → Jobs**, open its dispatch job and inspect the event variables and **Output → Report the dispatch**.
 
 From your VS Code terminal independently read the receipt on the database host:
 
