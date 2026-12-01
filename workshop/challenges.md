@@ -141,6 +141,8 @@ Use two VS Code terminals in your own Showroom. If the radio receiver from **Mor
 
 In your first terminal, edit **Read the bottles in chart order** in `fieldkit/playbooks/signals.yml`. Order the bottles by increasing `coordinates.y` and then increasing `coordinates.x` within each row. Join their characters. Jinja sorts are stable, so apply the secondary sort first. Run `ansible-playbook -i ~/lab_inventory/hosts fieldkit/playbooks/signals.yml --tags bottles -e signal=bottles`. Submit the island name from **Print the acknowledged message**. Stop the receiver with Ctrl+C once both signal exercises are complete.
 
+For the exact YAML edit, select **Show the completed bottle-sorting task** on the board. Confirming the unlock deducts **20 points** once. Solving this challenge earns 30 points.
+
 ## 8 | 10 | Coastal field station | 101 | Publish the runtime label
 
 1. Complete **Open the coastal station**. In VS Code open `fieldkit/data/shore.json`. Find the `Template` named `native-java` and locate the `runtime` key in its `annotations`.
