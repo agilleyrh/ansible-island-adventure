@@ -1,0 +1,33 @@
+---
+- name: Post the {{ report_name }} report
+  ansible.builtin.uri:
+    url: "{{ stream_url | trim }}"
+    method: POST
+    headers:
+      X-Island-Token: "{{ stream_token | trim }}"
+    body_format: json
+    body: "{{ lookup('ansible.builtin.file', playbook_dir + '/../data/storm-' + report_name + '.json') | from_json }}"
+    status_code: "{{ accepted_statuses }}"
+    follow_redirects: none
+  register: delivery
+  no_log: true
+  failed_when: false
+
+- name: Check delivery of the {{ report_name }} report
+  vars:
+    http_status: "{{ delivery.status | default(-1) | int }}"
+  ansible.builtin.assert:
+    that: http_status | int in accepted_statuses
+    success_msg: "{{ report_name }} report accepted (HTTP {{ http_status }})."
+    fail_msg: >-
+      {{ report_name }} report {{ 'returned HTTP ' ~ http_status if http_status | int > 0 else 'received no HTTP response' }}.
+      {% if http_status | int in [401, 403] %}
+      Check the Token Event Stream credential attached to this stream. Its HTTP Header Key must be X-Island-Token.
+      Use the same Token value in that credential and in the sender.
+      {% elif http_status | int in [301, 302, 303, 307, 308, 404, 405] %}
+      Copy the generated event stream POST path, including its trailing slash, and use your seat's public AAP hostname.
+      {% elif http_status | int <= 0 %}
+      Check that the public AAP hostname resolves in VS Code and that its HTTPS certificate is trusted.
+      {% else %}
+      Check the event stream URL and service in Automation Decisions.
+      {% endif %}

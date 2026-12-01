@@ -11,19 +11,30 @@
     - name: stream_token
       prompt: Enter the X-Island-Token value
       private: true
+  vars:
+    accepted_statuses: [200, 201, 202, 204]
   tasks:
-    - name: Send each report with the event stream credential
-      ansible.builtin.uri:
-        url: "{{ stream_url }}"
-        method: POST
-        headers:
-          X-Island-Token: "{{ stream_token }}"
-        body_format: json
-        body: "{{ lookup('ansible.builtin.file', playbook_dir + '/../data/storm-' + item + '.json') | from_json }}"
-        status_code: [200, 201, 202, 204]
-        follow_redirects: none
-      no_log: true
+    - name: Check the public event stream URL
+      ansible.builtin.assert:
+        that:
+          - (stream_url | trim | urlsplit('scheme')) == 'https'
+          - (stream_url | trim | urlsplit('hostname') | default('', true) | length) > 0
+          - not (stream_url | trim | urlsplit('username'))
+        fail_msg: Copy the full HTTPS event stream URL for your Showroom seat, including its POST path.
+        quiet: true
+
+    - name: Check that a token was supplied
+      ansible.builtin.assert:
+        that: (stream_token | default('', true) | trim | length) > 0
+        fail_msg: Enter the Token value saved in the Token Event Stream credential attached to your stream.
+        quiet: true
+
+    - name: Send the recorded reports in order
+      ansible.builtin.include_tasks: tasks/send-storm-report.yml
       loop: [quiet, offshore, alert]
+      loop_control:
+        loop_var: report_name
+
     - name: Confirm delivery
       ansible.builtin.debug:
         msg: All three reports were accepted.

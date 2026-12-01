@@ -273,7 +273,7 @@ Start the activation. The source sends nine samples and then finishes. In **Rule
 
 Follow **Field guide → Send an authenticated storm report** to create your dispatch job, EDA launch credential, token-protected event stream and mapped activation. For the launch credential’s **Host**, use the full HTTPS URL printed by **Copy this Host for the EDA launch credential**. It ends in `/api/controller/`.
 
-Wait for the storm activation to show **Running**, then send the three recorded reports with the supplied Ansible playbook. In **Rule Audit** identify the matching event. In **Automation Execution → Jobs**, open its dispatch job and inspect the event variables and **Output → Report the dispatch**.
+Wait for the storm activation to show **Running**. From your VS Code clone run `ansible-playbook -i localhost, fieldkit/playbooks/send-reports.yml` with the public event stream URL and the token saved on its **Token Event Stream** credential. After **All three reports were accepted**, find the matching event in **Rule Audit**. In **Automation Execution → Jobs**, open its dispatch job and inspect the event variables and **Output → Report the dispatch**.
 
 From your VS Code terminal independently read the receipt on the database host:
 
