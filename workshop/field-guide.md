@@ -66,7 +66,24 @@ The source finishes after nine events. Find your activation’s matching events 
 
 If the sender reports **HTTP 401 or 403**, open your event stream’s **Details** to see which credential it uses. Check the **HTTP Header Key** and use that credential’s **Token** value in the sender. If you have lost the original token, generate a replacement once, save it in the same credential, and use the replacement for your next run. For **HTTP 404 or 405**, recopy the event stream URL from step 5, including the final slash.
 
-For repeat runs, Ansible can read both prompt values from a private extra-vars file. If you saved `stream_url` and `stream_token` in `~/.config/ansible-island-adventure/reports.json` with permissions `0600`, you can run the sender from your clone without pasting either value again.
+For repeat runs, you can save the URL and token once in your own VS Code seat. If you already have `~/.config/ansible-island-adventure/reports.json`, go straight to the sender command below. To create a private file, run these commands in your VS Code terminal.
+
+```bash
+install -d -m 700 ~/.config/ansible-island-adventure
+touch ~/.config/ansible-island-adventure/reports.json
+chmod 600 ~/.config/ansible-island-adventure/reports.json
+```
+
+In VS Code choose **File → Open File** and open that file. Replace the two example values below with the public event stream URL from step 5 and the **same token** you saved in step 4. Save the file.
+
+```json
+{
+  "stream_url": "paste your full event stream URL here",
+  "stream_token": "paste your existing token here"
+}
+```
+
+Run the sender from your clone. It reads both values from the private file.
 
 ```bash
 ansible-playbook -i localhost, fieldkit/playbooks/send-reports.yml -e @"$HOME/.config/ansible-island-adventure/reports.json"
