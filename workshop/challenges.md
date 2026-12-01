@@ -244,9 +244,18 @@ Create a managed Controller job template **Island Beacon Config** for `fieldkit/
 
 ## 40 | 30 | Rescue operations | 36 | Tune the lookout radios
 
-Three radios inherit channel settings from different inventory levels. Inspect `fieldkit/radio/group_vars` and `fieldkit/radio/host_vars`. Predict the settings on **east**, **launch** and **west**.
+Three radios inherit channel settings from different inventory levels. Inspect `fieldkit/radio/hosts.yml`, `fieldkit/radio/group_vars` and `fieldkit/radio/host_vars`. Predict the channels for **east**, **west** and **launch**, in that order.
 
-Run `ansible-playbook -i fieldkit/radio/hosts.yml fieldkit/playbooks/radio.yml`. Append `-e channel=9` to the same command and run it again and confirm the effect of an extra variable. Submit the original three channel numbers in the host order above, followed by a slash and the common override. Use the form `1,2,3/9`.
+Run the playbook twice in your VS Code terminal.
+
+```bash
+ansible-playbook -i fieldkit/radio/hosts.yml fieldkit/playbooks/radio.yml
+ansible-playbook -i fieldkit/radio/hosts.yml fieldkit/playbooks/radio.yml -e channel=9
+```
+
+In the first run, find **Report the channels in submission order** and copy the three numbers after `east, west, launch =`. If your checkout prints only individual host messages, read them in that same order. In the second run, check that all three radios use the same channel.
+
+Submit the first run's three numbers, then a slash and the second run's shared channel once. For example, if the first run showed `2,5,8` and the second showed `9,9,9`, you would submit `2,5,8/9`.
 
 ## 41 | 45 | Rescue operations | 28 | Pass the sailing orders
 

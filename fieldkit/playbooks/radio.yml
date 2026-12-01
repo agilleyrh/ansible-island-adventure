@@ -6,3 +6,12 @@
     - name: Read the effective radio setting
       ansible.builtin.debug:
         msg: "{{ inventory_hostname }}={{ channel }}"
+
+    - name: Report the channels in submission order
+      vars:
+        radio_order: [east, west, launch]
+      ansible.builtin.debug:
+        msg: >-
+          {{ radio_order | join(', ') }} =
+          {{ radio_order | map('extract', hostvars, 'channel') | join(',') }}
+      run_once: true
