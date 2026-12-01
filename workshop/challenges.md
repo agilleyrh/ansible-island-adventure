@@ -133,6 +133,8 @@ Launch the template. For **Limit**, enter the name of one web host from your own
 
 Start the supplied radio receiver in a second terminal with `cd ~/ansible-island-adventure && python3 fieldkit/receiver.py`. Wait for it to print its loopback address and leave it running while you send a signal. In `fieldkit/playbooks/signals.yml`, edit **Assemble the Morse message**. Split the recorded signal into codes, look up each code in the supplied `letters` dictionary, and join the results. Run `ansible-playbook -i ~/lab_inventory/hosts fieldkit/playbooks/signals.yml --tags morse -e signal=morse`. The play fetches the live station report and POSTs your translation. Submit the word from **Print the acknowledged message**. Ansible’s `extract` filter can look up a list of keys. Stop the receiver with Ctrl+C once both signal exercises are complete.
 
+For the exact YAML edit, select **Show the completed Morse task** on the board. Confirming the unlock deducts **20 points** once. Solving this challenge earns 30 points.
+
 ## 7 | 30 | Coastal field station | 101 | Bottles on the grid
 
 Use two VS Code terminals in your own Showroom. If the radio receiver from **Morse coding** is already running, keep using it. Otherwise start it in the second terminal with `cd ~/ansible-island-adventure && python3 fieldkit/receiver.py`. Wait for it to print its address.
