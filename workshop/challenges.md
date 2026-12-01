@@ -16,7 +16,15 @@ In VS Code run `ansible-doc ansible.builtin.uri`. Under **OPTIONS**, find the Bo
 
 ## 24 | 10 | Warm-up | - | Equip the container crew
 
-From `~/ansible-island-adventure`, install the bundled collection alongside the playbooks. Run `ansible-galaxy collection install --offline -p fieldkit/playbooks/collections fieldkit/vendor/containers-podman-1.16.3.tar.gz`, then `ansible-galaxy collection list -p fieldkit/playbooks/collections containers.podman`. Submit the installed version number. The warning about the default search path is expected because these playbooks use their adjacent `collections` directory.
+In your VS Code terminal, install the bundled Podman collection in your workshop clone. **Monkey business** and **Persistence pays off** use its modules to manage containers and volumes.
+
+```bash
+cd ~/ansible-island-adventure
+ansible-galaxy collection install --offline -p fieldkit/playbooks/collections fieldkit/vendor/containers-podman-1.16.3.tar.gz
+ansible-galaxy collection list -p fieldkit/playbooks/collections containers.podman
+```
+
+In the section of the listing for `fieldkit/playbooks/collections/ansible_collections`, find the `containers.podman` row and submit its version. Ansible finds this collection beside the playbooks, even if Galaxy warns about the default search path. Repeat the install command if you start a new clone or switch Showroom seats.
 
 ## 3 | 10 | At the beach | 17 | Check in from the beach
 
@@ -79,9 +87,15 @@ ansible-playbook -i ~/lab_inventory/hosts fieldkit/treasure-site.yml --vault-pas
 
 The treasure role selects the first member of your inventory’s `web` group, starts Apache and fetches the page over HTTP on that host. Submit the sentence printed by **Display the treasure**.
 
-## 35 | 10 | At the beach | 3,24 | Inspect the execution image
+## 35 | 10 | At the beach | 3 | Inspect the execution image
 
-In the VS Code terminal run `ansible-playbook fieldkit/playbooks/image.yml`. In the last task, **Show the full image reference and its short image name**, find the line beginning `Image name to submit =`. Submit only the text after the equals sign. For example, a full image reference of `registry.example.org/training/demo-ee:latest` has the short image name `demo-ee`.
+From your workshop clone in VS Code, run the playbook as your regular workshop user. Ansible reads the images cached by Podman on that workstation.
+
+```bash
+ansible-playbook -i ~/lab_inventory/hosts fieldkit/playbooks/image.yml
+```
+
+In the last task, **Show the full image reference and its short image name**, find the line beginning `Image name to submit =`. Submit the text after the equals sign. For example, `registry.example.org/training/demo-ee:latest` would give the answer `demo-ee`.
 
 ## 36 | 10 | At the beach | 3 | Find the oasis
 
@@ -144,9 +158,11 @@ To read the published file independently from VS Code, run the following command
 ansible -i ~/lab_inventory/hosts web -m ansible.builtin.uri -a 'url=http://127.0.0.1/island-adventure/runtime.txt return_content=true'
 ```
 
-## 10 | 20 | Coastal field station | 35 | Monkey business
+## 10 | 20 | Coastal field station | 24,35 | Monkey business
 
-In the VS Code terminal, run `ansible-playbook fieldkit/playbooks/replicas.yml --tags drill` once. It creates three rootless HTTP beacons and stops one for you to diagnose. In the same playbook, set `beacon_state` to the state that starts a stopped container. Run `ansible-playbook fieldkit/playbooks/replicas.yml --tags repair`. Identify the down replica from the inspection **before** repair in **Report the down replica names**. Check all three HTTP probes and repeat the repair to confirm `changed=0`. Submit the name of the replica you recovered.
+Use the same VS Code clone where you installed the Podman collection in **Equip the container crew**. If you switched clones, repeat that card's offline install command here.
+
+Run `ansible-playbook fieldkit/playbooks/replicas.yml --tags drill` once. It creates three rootless HTTP beacons and stops one for you to diagnose. In the same playbook, set `beacon_state` to the state that starts a stopped container. Run `ansible-playbook fieldkit/playbooks/replicas.yml --tags repair`. Identify the down replica from the inspection **before** repair in **Report the down replica names**. Check all three HTTP probes and repeat the repair to confirm `changed=0`. Submit the name of the replica you recovered.
 
 ## 11 | 20 | Coastal field station | 5 | Aloha!
 
@@ -176,7 +192,9 @@ After a successful **full** muster, create a managed Controller job template **I
 
 The job reads `/var/tmp/island-adventure/muster.txt` on the database host, decodes it, checks the crew against your inventory and compares its SHA-256 checksum with the remote file’s checksum. In **Show the fingerprint and verification result**, submit the text after `Verification result =`. Your fingerprint is printed on the preceding line. To repeat the check from VS Code, run `ansible-playbook -i ~/lab_inventory/hosts fieldkit/playbooks/verify-muster.yml`.
 
-## 18 | 25 | Coastal field station | 35 | Persistence pays off
+## 18 | 25 | Coastal field station | 24,35 | Persistence pays off
+
+Use the same VS Code clone where you installed the Podman collection in **Equip the container crew**. If you switched clones, repeat that card's offline install command here.
 
 Edit `reader_mount` in `fieldkit/playbooks/locker.yml`. Mount the same named volume used by the writer at the reader’s `/locker` path and keep its SELinux `:Z` suffix. Run `ansible-playbook fieldkit/playbooks/locker.yml`. The writer is removed before the reader starts. Submit the key the reader recovers. The play cleans up the volume and both containers.
 
